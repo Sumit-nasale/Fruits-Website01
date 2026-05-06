@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshScan AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Nunito', sans-serif; background: #fff9f0; min-height: 100vh; }
+
+  .hero {
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 30%, #ffcd3c 60%, #4ecdc4 100%);
+    padding: 2.5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -20px;
+    width: 220px; height: 220px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .uni-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    border: 1.5px solid rgba(255,255,255,0.5);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.6rem;
+    color: #fff;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.15);
+    margin-bottom: 0.4rem;
+    position: relative;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.92);
+    font-size: 1rem;
+    font-weight: 600;
+    position: relative;
+  }
+
+  .team-strip {
+    background: #1a1a2e;
+    padding: 0.6rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .team-label { color: #4ecdc4; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .team-names {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;
+  }
+  .team-pill {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .main { max-width: 700px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .upload-zone {
+    border: 3px dashed #ffcd3c;
+    border-radius: 20px;
+    background: #fffdf5;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .upload-zone:hover { background: #fff9e0; border-color: #f7931e; transform: translateY(-2px); }
+  .upload-zone.dragover { background: #fff0d0; border-color: #ff6b35; }
+  .upload-icon { font-size: 3.5rem; margin-bottom: 0.8rem; }
+  .upload-zone h2 { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: #ff6b35; margin-bottom: 0.4rem; }
+  .upload-zone p { color: #888; font-size: 0.9rem; }
+  .upload-btn {
+    display: inline-block;
+    margin-top: 1rem;
+    background: linear-gradient(135deg, #ff6b35, #f7931e);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 0.6rem 2rem;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+    transition: all 0.2s;
+  }
+  .upload-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,53,0.4); }
+  #file-input { display: none; }
+
+  .preview-wrap { display: none; margin-top: 1.5rem; text-align: center; }
+  .preview-wrap img { max-width: 100%; max-height: 280px; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+
+  .analyze-btn {
+    display: none;
+    width: 100%;
+    margin-top: 1.5rem;
+    background: linear-gradient(135deg, #4ecdc4, #44a08d);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    padding: 1rem;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(78,205,196,0.35);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .analyze-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(78,205,196,0.45); }
+  .analyze-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+  .loading-bar {
+    display: none;
+    margin-top: 1.5rem;
+    background: #f0f0f0;
+    border-radius: 30px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .loading-bar-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6b35, #ffcd3c, #4ecdc4);
+    border-radius: 30px;
+    transition: width 0.4s ease;
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer {
+    0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; }
+  }
+
+  .result-card {
+    display: none;
+    margin-top: 1.8rem;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+  .result-header {
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .result-icon { font-size: 2.5rem; }
+  .result-header h3 { font-family: 'Fredoka One', cursive; font-size: 1.4rem; margin-bottom: 0.1rem; }
+  .result-header p { font-size: 0.85rem; font-weight: 600; opacity: 0.8; }
+  .result-body { padding: 1.2rem 1.5rem; background: #fff; }
+  .result-body p { color: #444; font-size: 0.92rem; line-height: 1.65; }
+
+  .confidence-bar-wrap { margin-top: 1rem; }
+  .conf-label { font-size: 0.8rem; font-weight: 700; color: #666; margin-bottom: 4px; }
+  .conf-bar { height: 8px; border-radius: 20px; background: #eee; overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 20px; transition: width 1s ease; }
+
+  .tags-wrap { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .tag {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .reset-btn {
+    display: none;
+    width: 100%;
+    margin-top: 1rem;
+    background: #f5f5f5;
+    color: #555;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 0.7rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .reset-btn:hover { background: #eee; }
+
+  .info-section { margin-top: 2.5rem; }
+  .info-section h2 { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: #1a1a2e; margin-bottom: 1rem; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: center;
+    border: 2px solid transparent;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .stat-num { font-family: 'Fredoka One', cursive; font-size: 1.8rem; }
+  .stat-lbl { font-size: 0.8rem; font-weight: 700; color: #888; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .fruit-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .fruit-chip {
+    padding: 6px 14px; border-radius: 30px;
+    font-size: 0.82rem; font-weight: 700;
+    border: 2px solid;
+  }
+
+  footer {
+    background: #1a1a2e;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    font-size: 0.75rem;
+    padding: 1rem;
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+  footer span { color: #4ecdc4; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="uni-badge">MIT Vishwaparyag University</div>
+  <h1>🍎 FreshScan AI</h1>
+  <p>Fruit & Vegetable Disease Detector — Healthy vs Rotten</p>
+</div>
+
+<div class="team-strip">
+  <span class="team-label">Team:</span>
+  <div class="team-names">
+    <span class="team-pill">Parth Bidkar</span>
+    <span class="team-pill">Sumit Nasale</span>
+    <span class="team-pill">Aryan Baraskar</span>
+    <span class="team-pill">Rupak Gunjal</span>
+    <span class="team-pill">Shrayesh Vedhapathak</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="upload-zone" id="drop-zone">
+    <div class="upload-icon">📸</div>
+    <h2>Drop Your Fruit or Vegetable Image</h2>
+    <p>Upload a photo and our AI will instantly tell you if it's <strong>Healthy</strong> or <strong>Rotten</strong></p>
+    <input type="file" id="file-input" accept="image/*">
+    <button class="upload-btn" onclick="document.getElementById('file-input').click()">Choose Image</button>
+  </div>
+
+  <div class="preview-wrap" id="preview-wrap">
+    <img id="preview-img" src="" alt="Preview">
+  </div>
+
+  <button class="analyze-btn" id="analyze-btn" onclick="analyzeImage()">🔍 Analyze with AI</button>
+
+  <div class="loading-bar" id="loading-bar">
+    <div class="loading-bar-inner" id="loading-inner"></div>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-header" id="result-header">
+      <div class="result-icon" id="result-icon"></div>
+      <div>
+        <h3 id="result-title"></h3>
+        <p id="result-subtitle"></p>
+      </div>
+    </div>
+    <div class="result-body">
+      <p id="result-desc"></p>
+      <div class="confidence-bar-wrap" id="conf-wrap">
+        <div class="conf-label">AI Confidence</div>
+        <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+      </div>
+      <div class="tags-wrap" id="tags-wrap"></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="reset-btn" onclick="resetAll()">↩ Scan Another Image</button>
+
+  <div class="info-section">
+    <h2>📊 Dataset Overview</h2>
+    <div class="stat-grid">
+      <div class="stat-card" style="border-color:#ffcd3c;">
+        <div class="stat-num" style="color:#f7931e;">29K+</div>
+        <div class="stat-lbl">Total Images</div>
+      </div>
+      <div class="stat-card" style="border-color:#4ecdc4;">
+        <div class="stat-num" style="color:#4ecdc4;">28</div>
+        <div class="stat-lbl">Classes</div>
+      </div>
+      <div class="stat-card" style="border-color:#ff6b35;">
+        <div class="stat-num" style="color:#ff6b35;">14</div>
+        <div class="stat-lbl">Fruit & Veg Types</div>
+      </div>
+      <div class="stat-card" style="border-color:#a29bfe;">
+        <div class="stat-num" style="color:#6c5ce7;">2</div>
+        <div class="stat-lbl">Categories</div>
+      </div>
+    </div>
+
+    <h2>🌿 Supported Produce</h2>
+    <div class="fruit-chips">
+      <span class="fruit-chip" style="color:#e67e22;border-color:#f7931e;background:#fff9f0;">🍎 Apple</span>
+      <span class="fruit-chip" style="color:#f39c12;border-color:#ffcd3c;background:#fffdf0;">🍌 Banana</span>
+      <span class="fruit-chip" style="color:#e74c3c;border-color:#ff6b35;background:#fff5f5;">🫑 Bellpepper</span>
+      <span class="fruit-chip" style="color:#e67e22;border-color:#e67e22;background:#fff9f0;">🥕 Carrot</span>
+      <span class="fruit-chip" style="color:#27ae60;border-color:#27ae60;background:#f0fff4;">🥒 Cucumber</span>
+      <span class="fruit-chip" style="color:#8e44ad;border-color:#a29bfe;background:#f9f5ff;">🍇 Grape</span>
+      <span class="fruit-chip" style="color:#16a085;border-color:#4ecdc4;background:#f0fffe;">🍐 Guava</span>
+      <span class="fruit-chip" style="color:#d35400;border-color:#ff6b35;background:#fff5f0;">🫐 Jujube</span>
+      <span class="fruit-chip" style="color:#f39c12;border-color:#ffcd3c;background:#fffdf0;">🥭 Mango</span>
+      <span class="fruit-chip" style="color:#e67e22;border-color:#f7931e;background:#fff9f0;">🍊 Orange</span>
+      <span class="fruit-chip" style="color:#c0392b;border-color:#ff6b35;background:#fff5f5;">🍎 Pomegranate</span>
+      <span class="fruit-chip" style="color:#8e44ad;border-color:#a29bfe;background:#f9f5ff;">🥔 Potato</span>
+      <span class="fruit-chip" style="color:#e74c3c;border-color:#ff6b35;background:#fff5f5;">🍓 Strawberry</span>
+      <span class="fruit-chip" style="color:#e74c3c;border-color:#e74c3c;background:#fff5f5;">🍅 Tomato</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built with ❤️ by Team FreshScan &nbsp;|&nbsp; <span>MIT Vishwaparyag University</span> &nbsp;|&nbsp; Dataset: Kaggle — Fruit & Vegetable Disease (Healthy vs Rotten)
+</footer>
+
+<script>
+let currentImageBase64 = null;
+let currentImageType = null;
+
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const previewWrap = document.getElementById('preview-wrap');
+const previewImg = document.getElementById('preview-img');
+const analyzeBtn = document.getElementById('analyze-btn');
+const loadingBar = document.getElementById('loading-bar');
+const loadingInner = document.getElementById('loading-inner');
+const resultCard = document.getElementById('result-card');
+const resetBtn = document.getElementById('reset-btn');
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const result = ev.target.result;
+    const parts = result.split(',');
+    currentImageBase64 = parts[1];
+    currentImageType = file.type || 'image/jpeg';
+    previewImg.src = result;
+    previewWrap.style.display = 'block';
+    analyzeBtn.style.display = 'block';
+    resultCard.style.display = 'none';
+    resetBtn.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeImage() {
+  if (!currentImageBase64) return;
+
+  analyzeBtn.disabled = true;
+  analyzeBtn.textContent = '🤖 AI is analyzing...';
+  loadingBar.style.display = 'block';
+  resultCard.style.display = 'none';
+
+  let prog = 0;
+  const interval = setInterval(() => {
+    prog = Math.min(prog + Math.random() * 12, 85);
+    loadingInner.style.width = prog + '%';
+  }, 300);
+
+  const systemPrompt = `You are FreshScan AI, an expert agricultural AI trained on the Fruit and Vegetable Disease (Healthy vs Rotten) dataset from Kaggle, which contains 28 classes across 14 fruit and vegetable types: Apple, Banana, Bellpepper, Carrot, Cucumber, Grape, Guava, Jujube, Mango, Orange, Pomegranate, Potato, Strawberry, Tomato.
+
+Analyze the uploaded image and respond ONLY with a valid JSON object with these exact fields:
+{
+  "produce_name": "Name of the fruit/vegetable (e.g. Apple, Mango, etc.)",
+  "condition": "Healthy" or "Rotten",
+  "confidence": number between 60 and 99 (integer),
+  "summary": "A 2-3 sentence explanation of what you observe — color, texture, visible signs of disease or freshness.",
+  "signs": ["short sign 1", "short sign 2", "short sign 3"],
+  "recommendation": "A single practical recommendation for the user"
+}
+
+If the image does not contain a fruit or vegetable, set produce_name to "Unknown", condition to "Not Detected", confidence to 0, and explain in summary.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: currentImageType, data: currentImageBase64 } },
+            { type: 'text', text: 'Analyze this image and return the JSON result.' }
+          ]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    clearInterval(interval);
+    loadingInner.style.width = '100%';
+    setTimeout(() => { loadingBar.style.display = 'none'; showResult(parsed); }, 500);
+
+  } catch (err) {
+    clearInterval(interval);
+    loadingBar.style.display = 'none';
+    showError();
+  }
+
+  analyzeBtn.disabled = false;
+  analyzeBtn.textContent = '🔍 Analyze with AI';
+}
+
+function showResult(data) {
+  const isHealthy = data.condition === 'Healthy';
+  const isUnknown = data.condition === 'Not Detected';
+
+  const header = document.getElementById('result-header');
+  document.getElementById('result-icon').textContent = isUnknown ? '❓' : isHealthy ? '✅' : '⚠️';
+  document.getElementById('result-title').textContent = isUnknown ? 'Not Detected' : `${data.produce_name} — ${data.condition}`;
+  document.getElementById('result-subtitle').textContent = isUnknown ? 'No fruit or vegetable found' : `AI Confidence: ${data.confidence}%`;
+
+  if (isHealthy) {
+    header.style.background = 'linear-gradient(135deg, #
